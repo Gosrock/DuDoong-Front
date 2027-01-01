@@ -61,7 +61,21 @@ jobs:
         uses: actions/checkout@v2
         with:
           ref: ${{ steps.get_version.outputs.REF }}
+          fetch-depth: 0
           persist-credentials: false
+
+      # 태그가 가리키는 커밋이 리뷰를 거친 브랜치에 이미 들어 있어야 빌드를 진행한다.
+      # (수동 재빌드에서는 github.sha 가 워크플로 커밋이라 체크아웃된 HEAD 로 확인한다)
+      - name: 릴리스 태그 커밋 검증
+        env:
+          ALLOWED_BRANCH: "release/ticket"
+        run: |
+          TAG_SHA="$(git rev-parse HEAD)"
+          if ! git merge-base --is-ancestor "$TAG_SHA" "origin/$ALLOWED_BRANCH"; then
+            echo "릴리스 태그가 가리키는 커밋($TAG_SHA)이 origin/$ALLOWED_BRANCH 에 없습니다. 리뷰되지 않은 커밋은 배포할 수 없습니다." >&2
+            exit 1
+          fi
+          echo "검증 통과: $TAG_SHA 은(는) origin/$ALLOWED_BRANCH 에 포함되어 있습니다."
 
       # 수동 재빌드(옛 태그)는 소스만 태그 것을 쓰고 Dockerfile 은 이 워크플로를 실행한 커밋의 것을 쓴다 (#336)
       # 옛 Dockerfile 은 빌드 도구가 바뀌어 지금은 실패할 수 있다 (예: Admin-v1.1.2 의 전역 yarn 설치)

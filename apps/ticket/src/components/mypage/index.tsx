@@ -183,7 +183,7 @@ const WithdrawConfirmation = ({
       />
       <ButtonSet varient="horizontal" padding={[20, 24, 20, 24]}>
         <Button varient="tertiary" onClick={onCancel}>
-          취소할래요
+          탈퇴할래요
         </Button>
         <Button varient="secondary" onClick={onDismiss}>
           아니요
